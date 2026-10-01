@@ -37,3 +37,8 @@ next-env.d.ts
 
 S3_CORS_SETUP.md
 BLOG_FIXES_SUMMARY.md
+
+# env files (v3: never commit secrets)
+.env
+.env*
+!.env.example

@@ -1,16 +1,20 @@
 import React from "react";
 
-const ContactForm = () => {
+const ContactForm = ({ contact, endpoint }) => {
   return (
     <section className="min-h-screen bg-[#f1f5f9] dark:bg-[#1a1a2e] flex flex-col items-center justify-center px-4 py-28">
       <div className="max-w-3xl w-full text-center">
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-200 mb-2">Get in touch</h1>
-        <p className="text-gray-500 mb-6">
-        Have something you'd like to build together?🚀 Whether it’s code, design, or collaboration — I'd love to hear from you!
-        </p>
-        <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-8">Connect with me</h2>
+        <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-200 mb-2">{contact?.heading ?? 'Get in touch'}</h1>
+        {contact?.blurb && (
+          <p className="text-gray-500 mb-6">
+          {contact.blurb}
+          </p>
+        )}
+        {contact?.subheading && (
+          <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-8">{contact.subheading}</h2>
+        )}
 
-        <form action="https://formspree.io/f/mnnvygpr" method="POST" className="space-y-6">
+        <form action={endpoint} method="POST" className="space-y-6">
           <div className="flex flex-col md:flex-row gap-6">
             <input
               type="text"
@@ -48,7 +52,7 @@ const ContactForm = () => {
               type="submit"
               className="bg-gray-900 text-white dark:bg-[#00d4ff] dark:text-gray-800 px-6 py-2 rounded hover:bg-gray-800 transition duration-200"
             >
-              Send
+              {contact?.submit_label ?? 'Send'}
             </button>
           </div>
         </form>

@@ -1,3 +1,17 @@
+# Sanchit Pahurkar — Portfolio (v3, Supabase CMS)
+
+All site content is managed from `/admin` and stored in Supabase. Setup, architecture, API and testing: [docs/UPGRADE_V2_TO_V3.md](docs/UPGRADE_V2_TO_V3.md).
+
+```bash
+cp .env.example .env.local   # fill in Supabase URL + anon key
+npm install
+npm run dev                  # http://localhost:3000, admin at /admin
+npm test                     # unit tests
+npm run test:smoke           # end-to-end, against a running server
+```
+
+---
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started

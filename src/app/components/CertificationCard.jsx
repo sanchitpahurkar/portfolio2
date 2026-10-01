@@ -7,14 +7,16 @@ const CertificationCard = ({logo, courseName, date, certificateLink}) => {
     <div className='flex lg:w-1/2 md:w-4/5 w-[90%] bg-white text-black justify-between items-center rounded-lg shadow-lg '>
         {/* organization logo */}
         <div className='flex items-center gap-x-4'>
+            {logo && (
             <Image
                 src={logo}
                 alt='logo'
                 width={50}
                 height={50}
-                objectFit="contain"
+                style={{ objectFit: 'contain' }}
                 className='py-4 pl-3'
             />
+            )}
              {/* course name */}
             <div>
                 <p className='font-semibold'>{courseName}</p>
@@ -24,6 +26,7 @@ const CertificationCard = ({logo, courseName, date, certificateLink}) => {
 
 
         {/* certificate button */}
+        {certificateLink && (
         <a 
         href={certificateLink} 
         target='_blank' 
@@ -32,6 +35,7 @@ const CertificationCard = ({logo, courseName, date, certificateLink}) => {
         >
             View
         </a>
+        )}
     </div>
   )
 }

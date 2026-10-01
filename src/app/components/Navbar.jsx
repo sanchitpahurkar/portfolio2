@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { ToggleSwitch } from './ToggleSwitch'
 
-export default function Navbar() {
+export default function Navbar({ brandName, links = [] }) {
   const [isOpen, setIsOpen] = useState(false)
 
   const toggleMenu = () => {
@@ -15,7 +15,7 @@ export default function Navbar() {
     <nav className="relative flex justify-between items-center p-5 bg-[#1a1a2e]">
       {/* Logo */}
       <div className="text-xl font-semibold text-white">
-        <Link href="/">Sanchit Pahurkar</Link>
+        <Link href="/">{brandName}</Link>
       </div>
 
       {/* Hamburger Icon (Visible only on small screens) */}
@@ -66,40 +66,31 @@ export default function Navbar() {
           isOpen ? 'block' : 'hidden'
         } absolute top-full left-0 w-full text-white shadow-lg sm:hidden  z-50`}
       >
-        <Link href="/projects" className="block py-2 px-4 border-b bg-[#1a1a2e]">
-          Projects
-        </Link> 
-        <Link href="/experience" className="block py-2 px-4 border-b bg-[#1a1a2e]">
-          Experience
-        </Link> 
-        <Link href="/about" className="block py-2 px-4 border-b bg-[#1a1a2e]">
-          About
-        </Link>
-        <Link href="/certifications" className="block py-2 px-4 border-b bg-[#1a1a2e]">
-          Certifications
-        </Link>
-        <Link href="https://drive.google.com/file/d/1EuyrIhVlcY4bX6BbL0Z72k7XoYXaLOIM/view?usp=sharing" className="block py-2 px-4 border-b bg-[#1a1a2e]">
-          Resume
-        </Link>
+        {links.map((link) => (
+          <Link
+            key={link.id}
+            href={link.href}
+            {...(link.is_external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            onClick={() => setIsOpen(false)}
+            className="block py-2 px-4 border-b bg-[#1a1a2e]"
+          >
+            {link.label}
+          </Link>
+        ))}
       </div>
 
       {/* Nav Links for Medium and Large Devices */}
       <div className="hidden sm:flex sm:gap-10 sm:items-center text-white">
-        <Link href="/projects" className="py-0 px-0">
-          Projects
-        </Link>
-        <Link href="/experience" className="py-0 px-0">
-          Experience
-        </Link>
-        <Link href="/about" className="py-0 px-0">
-          About
-        </Link>
-        <Link href="/certifications" className="py-0 px-0">
-          Certifications
-        </Link>
-        <Link href="https://drive.google.com/file/d/1EuyrIhVlcY4bX6BbL0Z72k7XoYXaLOIM/view?usp=sharing" target='_blank' className="py-0 px-0">
-          Resume
-        </Link>
+        {links.map((link) => (
+          <Link
+            key={link.id}
+            href={link.href}
+            {...(link.is_external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            className="py-0 px-0"
+          >
+            {link.label}
+          </Link>
+        ))}
         <ToggleSwitch/>
       </div>
 
