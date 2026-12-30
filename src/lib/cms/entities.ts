@@ -31,6 +31,10 @@ export interface EntityDef {
   kind: 'singleton' | 'collection' | 'keyed'
   /** Column shown as the row title in admin lists. */
   titleField?: string
+  /** Column shown under the title in admin lists. */
+  subtitleField?: string
+  /** Singular name for "Add …" and "Edit …". */
+  noun?: string
   /** For 'keyed' tables: the text primary key column. */
   primaryKey?: string
   fields: FieldDef[]
@@ -114,6 +118,8 @@ export const ENTITIES: EntityDef[] = [
     description: 'Navbar links, including the Resume link.',
     kind: 'collection',
     titleField: 'label',
+    subtitleField: 'href',
+    noun: 'link',
     fields: [
       { name: 'label', label: 'Label', type: 'text', required: true },
       { name: 'href', label: 'Link', type: 'url', required: true, help: 'Internal path like /projects or a full URL.' },
@@ -128,6 +134,8 @@ export const ENTITIES: EntityDef[] = [
     description: 'Icons in the footer.',
     kind: 'collection',
     titleField: 'platform',
+    subtitleField: 'href',
+    noun: 'social link',
     fields: [
       { name: 'platform', label: 'Platform', type: 'text', required: true },
       { name: 'href', label: 'Link', type: 'url', required: true, help: 'Full URL or mailto:you@example.com' },
@@ -142,6 +150,7 @@ export const ENTITIES: EntityDef[] = [
     description: 'Logos in the Tech Stack grid on the home page.',
     kind: 'collection',
     titleField: 'name',
+    noun: 'technology',
     fields: [
       { name: 'name', label: 'Name', type: 'text', required: true },
       { name: 'icon_url', label: 'Icon', type: 'image', required: true, folder: 'tech' },
@@ -156,6 +165,8 @@ export const ENTITIES: EntityDef[] = [
     description: 'Project cards on the Projects page.',
     kind: 'collection',
     titleField: 'title',
+    subtitleField: 'description',
+    noun: 'project',
     fields: [
       { name: 'title', label: 'Title', type: 'text', required: true },
       { name: 'description', label: 'Description', type: 'textarea' },
@@ -172,6 +183,8 @@ export const ENTITIES: EntityDef[] = [
     description: 'Entries on the Experience page.',
     kind: 'collection',
     titleField: 'role',
+    subtitleField: 'company',
+    noun: 'experience',
     fields: [
       { name: 'role', label: 'Role', type: 'text', required: true },
       { name: 'company', label: 'Company', type: 'text' },
@@ -190,6 +203,8 @@ export const ENTITIES: EntityDef[] = [
     description: 'Entries on the Certifications page.',
     kind: 'collection',
     titleField: 'name',
+    subtitleField: 'issuer',
+    noun: 'certification',
     fields: [
       { name: 'name', label: 'Name', type: 'text', required: true },
       { name: 'issuer', label: 'Issuer', type: 'text' },
@@ -205,3 +220,9 @@ export const ENTITIES: EntityDef[] = [
 export function getEntity(key: string): EntityDef | undefined {
   return ENTITIES.find((e) => e.key === key)
 }
+
+/** Order of the admin navigation and dashboard: page content, then page furniture. */
+export const ADMIN_ENTITIES = [
+  'hero', 'about', 'projects', 'experience', 'certifications', 'tech-stack', 'contact',
+  'sections', 'navigation', 'socials', 'site-settings',
+].map((key) => getEntity(key)!)

@@ -1,10 +1,10 @@
-import { Inter } from "next/font/google";
+import { Archivo, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "next-themes";
 import { getSiteSettings } from "@/lib/cms/queries";
 
-
-const inter = Inter({ subsets: ["latin"] });
+// The width axis drives the condensed titles and the letters that widen near the pointer.
+const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"] });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export async function generateMetadata() {
   const settings = await getSiteSettings();
@@ -15,19 +15,11 @@ export async function generateMetadata() {
   };
 }
 
+// The theme providers live in the (site) and admin layouts: each area remembers its own theme.
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" suppressHydrationWarning className={inter.className}>
-      <body>
-        <ThemeProvider 
-          enableSystem
-          attribute="class"
-          defaultTheme="light"
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
-      </body>
+    <html lang="en" suppressHydrationWarning className={`${archivo.className} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

@@ -8,7 +8,23 @@ module.exports = {
   ],
   theme: {
   	extend: {
+  		screens: {
+  			desk: '821px',
+  			panel: '901px',
+  			grid6: '1001px'
+  		},
+  		fontFamily: {
+  			mono: ['var(--font-mono)', 'ui-monospace', 'Menlo', 'monospace']
+  		},
   		colors: {
+  			// Design tokens, defined in globals.css. They switch with the theme.
+  			bg: 'var(--bg)',
+  			fg: 'var(--fg)',
+  			mut: 'var(--mut)',
+  			line: 'var(--line)',
+  			sur: 'var(--sur)',
+  			acc: 'var(--acc)',
+  			bad: 'var(--bad)',
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

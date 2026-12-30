@@ -1,101 +1,68 @@
 'use client';
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { ToggleSwitch } from './ToggleSwitch'
+
+const externalProps = (link) => (link.is_external ? { target: '_blank', rel: 'noopener noreferrer' } : {})
 
 export default function Navbar({ brandName, links = [] }) {
   const [isOpen, setIsOpen] = useState(false)
+  const pathname = usePathname()
 
-  const toggleMenu = () => {
-    setIsOpen(!isOpen)
-  }
+  useEffect(() => setIsOpen(false), [pathname])
 
   return (
-    <nav className="relative flex justify-between items-center p-5 bg-[#1a1a2e]">
-      {/* Logo */}
-      <div className="text-xl font-semibold text-white">
-        <Link href="/">{brandName}</Link>
-      </div>
+    <header className="sticky top-0 z-20 bg-bg">
+      <nav aria-label="Main" className="shell flex min-h-[76px] items-center justify-between gap-6">
+        <Link href="/" className="wide inline-flex min-h-11 items-center text-lg">{brandName}</Link>
 
-      {/* Hamburger Icon (Visible only on small screens) */}
-      <div className="block sm:hidden flex gap-4">
-        <ToggleSwitch/>
-        <button
-          onClick={toggleMenu}
-          className="text-[#00d4ff] focus:outline-none"
-        >
-          {isOpen ? (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-              className="w-6 h-6"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
-          ) : (
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              strokeWidth={2}
-              stroke="currentColor"
-              className="w-6 h-6"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M4 6h16M4 12h16m-7 6h7"
-              />
-            </svg>
-          )}
-        </button>
-        
-      </div>
-
-      {/* Nav Links for Small Devices */}
-      <div
-        className={`${
-          isOpen ? 'block' : 'hidden'
-        } absolute top-full left-0 w-full text-white shadow-lg sm:hidden  z-50`}
-      >
-        {links.map((link) => (
-          <Link
-            key={link.id}
-            href={link.href}
-            {...(link.is_external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            onClick={() => setIsOpen(false)}
-            className="block py-2 px-4 border-b bg-[#1a1a2e]"
+        <div className="flex items-center gap-3 desk:gap-8">
+          <div className="hidden gap-8 desk:flex">
+            {links.map((link) => (
+              <Link
+                key={link.id}
+                href={link.href}
+                {...externalProps(link)}
+                aria-current={pathname === link.href ? 'page' : undefined}
+                className="underlink"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+          <ToggleSwitch />
+          <button
+            type="button"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label="Menu"
+            aria-expanded={isOpen}
+            className="flex h-11 w-11 items-center justify-center desk:hidden"
           >
-            {link.label}
-          </Link>
-        ))}
-      </div>
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d={isOpen ? 'M5 5l14 14M19 5L5 19' : 'M3 8h18M3 16h18'} />
+            </svg>
+          </button>
+        </div>
+      </nav>
 
-      {/* Nav Links for Medium and Large Devices */}
-      <div className="hidden sm:flex sm:gap-10 sm:items-center text-white">
-        {links.map((link) => (
-          <Link
-            key={link.id}
-            href={link.href}
-            {...(link.is_external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className="py-0 px-0"
-          >
-            {link.label}
-          </Link>
-        ))}
-        <ToggleSwitch/>
-      </div>
-
-      {/* Theme Toggle */}
-      
-    </nav>
+      {isOpen && (
+        <div className="ad-up absolute inset-x-0 top-[76px] flex flex-col border-b border-line bg-bg px-5 pb-7 pt-2 text-[40px] desk:hidden">
+          {links.map((link) => (
+            <Link
+              key={link.id}
+              href={link.href}
+              {...externalProps(link)}
+              onClick={() => setIsOpen(false)}
+              aria-current={pathname === link.href ? 'page' : undefined}
+              className="display py-3"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </div>
+      )}
+    </header>
   )
 }

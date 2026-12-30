@@ -1,16 +1,23 @@
 import { notFound } from 'next/navigation'
 import { getEntity } from '@/lib/cms/entities'
+import { getAbout, getSiteSettings } from '@/lib/cms/queries'
 import { EntityEditor } from '@/components/admin/EntityEditor'
 
-export default function EntityPage({ params }: { params: { entity: string } }) {
+type Props = { params: { entity: string }; searchParams: { edit?: string } }
+
+// ?edit=<row id> or ?edit=new opens the editor straight away.
+export default async function EntityPage({ params, searchParams }: Props) {
   const entity = getEntity(params.entity)
   if (!entity) notFound()
+  const [about, settings] = await Promise.all([getAbout(), getSiteSettings()])
 
   return (
-    <div>
-      <h1 className="mb-1 text-3xl font-bold">{entity.label}</h1>
-      <p className="mb-6 text-sm text-gray-500">{entity.description}</p>
-      <EntityEditor entityKey={entity.key} />
-    </div>
+    <EntityEditor
+      key={`${entity.key}-${searchParams.edit ?? ''}`}
+      entityKey={entity.key}
+      initialEdit={searchParams.edit}
+      portrait={about?.profile_image_url || '/assets/me.png'}
+      email={settings?.contact_email}
+    />
   )
 }

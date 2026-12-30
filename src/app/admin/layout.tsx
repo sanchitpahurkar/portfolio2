@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { ThemeProvider } from 'next-themes'
 
 export const metadata: Metadata = {
   title: 'Admin',
@@ -6,5 +7,9 @@ export const metadata: Metadata = {
 }
 
 export default function AdminRootLayout({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-screen bg-gray-100 text-gray-900 dark:bg-gray-950 dark:text-gray-100">{children}</div>
+  return (
+    <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="sp-theme-admin">
+      <div className="ad min-h-screen bg-bg text-fg">{children}</div>
+    </ThemeProvider>
+  )
 }

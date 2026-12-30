@@ -1,19 +1,14 @@
 import React from 'react'
 import About from '../../components/About'
-import { getAbout, getSiteSettings } from '@/lib/cms/queries'
+import { findResume } from '@/lib/cms/format'
+import { getAbout, getNavLinks, getSiteSettings } from '@/lib/cms/queries'
 
 export const revalidate = 3600
 
 const page = async () => {
-  const [about, settings] = await Promise.all([getAbout(), getSiteSettings()])
+  const [about, links, settings] = await Promise.all([getAbout(), getNavLinks(), getSiteSettings()])
 
-  return (
-    <div className='bg-[#f1f5f9] dark:bg-[#1a1a2e]'>
-        <div className='animate-fade animate-once animate-ease-in-out'>
-            <About about={about} email={settings?.contact_email}/>
-        </div>
-    </div>
-  )
+  return <About about={about} email={settings?.contact_email} resume={findResume(links)} />
 }
 
 export default page

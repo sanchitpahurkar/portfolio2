@@ -1,62 +1,61 @@
-import React from "react";
+'use client'
+
+import React, { useState } from "react";
+
+const Field = ({ label, as: Tag = 'input', ...props }) => (
+  <label className="block text-[15px] text-mut">
+    {label}
+    <Tag className={`field ${Tag === 'textarea' ? 'resize-y' : ''}`} {...props} />
+  </label>
+)
 
 const ContactForm = ({ contact, endpoint }) => {
-  return (
-    <section className="min-h-screen bg-[#f1f5f9] dark:bg-[#1a1a2e] flex flex-col items-center justify-center px-4 py-28">
-      <div className="max-w-3xl w-full text-center">
-        <h1 className="text-4xl font-bold text-gray-900 dark:text-gray-200 mb-2">{contact?.heading ?? 'Get in touch'}</h1>
-        {contact?.blurb && (
-          <p className="text-gray-500 mb-6">
-          {contact.blurb}
-          </p>
-        )}
-        {contact?.subheading && (
-          <h2 className="text-2xl font-semibold text-gray-800 dark:text-gray-200 mb-8">{contact.subheading}</h2>
-        )}
+  const [status, setStatus] = useState('idle') // idle | sending | sent | failed
+  const submitLabel = contact?.submit_label ?? 'Send'
 
-        <form action={endpoint} method="POST" className="space-y-6">
-          <div className="flex flex-col md:flex-row gap-6">
-            <input
-              type="text"
-              name="first_name"
-              placeholder="First name"
-              className="flex-1 px-4 py-2 border-b-2 border-gray-300 bg-transparent focus:outline-none focus:border-gray-600"
-            />
-            <input
-              type="text"
-              name="last_name"
-              placeholder="Last name"
-              className="flex-1 px-4 py-2 border-b-2 border-gray-300 bg-transparent focus:outline-none focus:border-gray-600"
-            />
+  // Posts in place; without JavaScript the form still submits to Formspree natively.
+  async function handleSubmit(e) {
+    e.preventDefault()
+    const form = e.currentTarget
+    setStatus('sending')
+    try {
+      const res = await fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+      if (!res.ok) throw new Error(res.statusText)
+      form.reset()
+      setStatus('sent')
+    } catch {
+      setStatus('failed')
+    }
+  }
+
+  return (
+    <section aria-labelledby="contact" className="shell grid grid-cols-[repeat(auto-fit,minmax(min(440px,100%),1fr))] gap-x-24 gap-y-14 pb-32 pt-40">
+      <div className="reveal">
+        <h2 id="contact" className="display text-balance text-[clamp(80px,12.5vw,180px)] !leading-[.82]">{contact?.heading ?? 'Get in touch'}</h2>
+        {contact?.blurb && <p className="mt-8 max-w-[440px] text-pretty text-[19px] text-mut">{contact.blurb}</p>}
+      </div>
+
+      {endpoint && (
+        <form action={endpoint} method="POST" onSubmit={handleSubmit} className="reveal flex flex-col gap-7">
+          {contact?.subheading && <p className="wide text-[26px]">{contact.subheading}</p>}
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-7">
+            <Field label="First name" name="first_name" autoComplete="given-name" required />
+            <Field label="Last name" name="last_name" autoComplete="family-name" />
           </div>
-          <input
-            type="email"
-            name="email"
-            placeholder="Email address"
-            className="w-full px-4 py-2 border-b-2 border-gray-300 bg-transparent focus:outline-none focus:border-gray-600"
-          />
-          <input
-            type="text"
-            name="subject"
-            placeholder="Subject"
-            className="w-full px-4 py-2 border-b-2 border-gray-300 bg-transparent focus:outline-none focus:border-gray-600"
-          />
-          <textarea
-            placeholder="Message"
-            name="message"
-            rows="4"
-            className="w-full px-4 py-2 border-b-2 border-gray-300 bg-transparent resize-none focus:outline-none focus:border-gray-600"
-          />
-          <div className="text-center">
-            <button
-              type="submit"
-              className="bg-gray-900 text-white dark:bg-[#00d4ff] dark:text-gray-800 px-6 py-2 rounded hover:bg-gray-800 transition duration-200"
-            >
-              {contact?.submit_label ?? 'Send'}
+          <Field label="Email address" type="email" name="email" autoComplete="email" required />
+          <Field label="Subject" name="subject" />
+          <Field label="Message" as="textarea" name="message" rows={3} required />
+          <div className="flex flex-wrap items-center gap-5">
+            <button type="submit" disabled={status === 'sending'} className="pill min-w-[160px]">
+              {status === 'sending' ? 'Sending' : status === 'sent' ? 'Sent' : submitLabel}
             </button>
+            <span role="status" className={`text-[15px] ${status === 'failed' ? 'text-bad' : 'text-mut'}`}>
+              {status === 'sent' && 'Thanks, your message is on its way.'}
+              {status === 'failed' && 'That did not send. Please try again, or use the email address below.'}
+            </span>
           </div>
         </form>
-      </div>
+      )}
     </section>
   );
 };

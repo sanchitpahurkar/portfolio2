@@ -1,42 +1,23 @@
 import React from 'react'
-import Image from 'next/image';
+import CmsImage from './CmsImage'
+import { logoTweak } from './logoTweaks'
 
-
-const CertificationCard = ({logo, courseName, date, certificateLink}) => {
+const CertificationCard = ({ logo, courseName, issuer, date, certificateLink }) => {
   return (
-    <div className='flex lg:w-1/2 md:w-4/5 w-[90%] bg-white text-black justify-between items-center rounded-lg shadow-lg '>
-        {/* organization logo */}
-        <div className='flex items-center gap-x-4'>
-            {logo && (
-            <Image
-                src={logo}
-                alt='logo'
-                width={50}
-                height={50}
-                style={{ objectFit: 'contain' }}
-                className='py-4 pl-3'
-            />
-            )}
-             {/* course name */}
-            <div>
-                <p className='font-semibold'>{courseName}</p>
-                <p className='flex flex-col text-sm text-gray-600'>{date}</p>
-            </div>
-        </div>
-
-
-        {/* certificate button */}
-        {certificateLink && (
-        <a 
-        href={certificateLink} 
-        target='_blank' 
-        rel='noopener noreferrer'
-        className='bg-[#1a1a2e] text-white font-semibold rounded py-2 px-4 mr-2'
-        >
-            View
+    <li className='hover-row flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-3 py-[18px]'>
+      {logo && (
+        <CmsImage src={logo} alt='' width={96} height={96} className={`h-12 w-12 flex-none rounded-md object-contain ${logoTweak(logo).img ?? ''}`} />
+      )}
+      <div className='min-w-0 flex-[1_1_240px]'>
+        <h3 className='text-[19px] font-semibold leading-[1.35]'>{courseName}</h3>
+        <p className='mt-0.5 text-[15px] text-mut'>{[issuer, date].filter(Boolean).join(', ')}</p>
+      </div>
+      {certificateLink && (
+        <a href={certificateLink} target='_blank' rel='noopener noreferrer' aria-label={`View certificate: ${courseName}`} className='underlink on'>
+          View
         </a>
-        )}
-    </div>
+      )}
+    </li>
   )
 }
 

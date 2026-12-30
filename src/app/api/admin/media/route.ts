@@ -1,10 +1,11 @@
 import { checkAdmin, adminError } from '@/lib/auth'
+import { MAX_UPLOAD_BYTES, MEDIA_BUCKET, MEDIA_FOLDERS } from '@/lib/cms/media'
 import { json, dbError } from '../_helpers'
 
-const BUCKET = 'portfolio'
-const MAX_BYTES = 5 * 1024 * 1024
+const BUCKET = MEDIA_BUCKET
+const MAX_BYTES = MAX_UPLOAD_BYTES
 const ALLOWED = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml', 'image/x-icon', 'application/pdf'])
-const FOLDERS = new Set(['site', 'profile', 'social', 'tech', 'projects', 'logos', 'docs', 'misc'])
+const FOLDERS = new Set(MEDIA_FOLDERS)
 
 function publicUrl(supabase: any, path: string) {
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl as string

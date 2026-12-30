@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation'
 import { checkAdmin } from '@/lib/auth'
+import { getAdminCounts } from '@/lib/cms/counts'
 import { AdminNav } from '@/components/admin/AdminNav'
+import { AdminShell } from '@/components/admin/AdminShell'
 import { Notice } from '@/components/admin/ui'
 
 export const dynamic = 'force-dynamic'
@@ -20,11 +22,11 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <div className="flex min-h-screen flex-col md:flex-row">
-      <AdminNav email={admin.email} />
-      <main className="flex-1 p-4 md:p-8">
-        <div className="mx-auto max-w-4xl">{children}</div>
-      </main>
-    </div>
+    <AdminShell>
+      <div className="flex min-h-screen flex-col items-stretch panel:flex-row">
+        <AdminNav email={admin.email} counts={await getAdminCounts()} />
+        <main className="min-w-0 flex-1 border-line px-4 pb-24 pt-6 panel:border-l panel:px-10 panel:pb-[72px] panel:pt-9">{children}</main>
+      </div>
+    </AdminShell>
   )
 }

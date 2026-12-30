@@ -1,59 +1,60 @@
-import React from 'react'
-import Image from 'next/image'
+'use client'
 
+import React, { useState } from 'react'
+import CmsImage from './CmsImage'
+import ProjectLinks from './ProjectLinks'
+
+// Project list. The picked row opens, and the stage beside it wipes to its screenshot.
 const Cards = ({ projects }) => {
-  if (!projects || !Array.isArray(projects)) {
-    return <p>No projects available.</p>
+  const [{ open, previous }, setPick] = useState({ open: Math.min(1, (projects?.length ?? 0) - 1), previous: -1 })
+
+  if (!projects?.length) {
+    return <p className='shell pb-32 text-mut'>No projects available.</p>
   }
 
+  const pick = (i) => setPick((p) => (p.open === i ? p : { open: i, previous: p.open }))
+
   return (
-    <div className="flex justify-center mb-10 md:px-2 animate-fade animate-once animate-ease-in-out">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 justify-center">
-        {projects.map((project, index) => (
-          <div key={project.id ?? index} className="w-96 rounded-lg bg-white shadow-sm">
-            {project.image_url && (
-              <figure>
-                <Image
-                  src={project.image_url}
-                  alt={project.title}
-                  className="rounded-lg"
-                  width={384}
-                  height={250}
-                />
-              </figure>
-            )}
-            <div className="p-3 flex flex-col gap-2 text-black">
-              <h2 className="text-lg font-bold">{project.title}</h2>
-              <p>{project.description}</p>
-              <div className="flex gap-4 justify-start">
-                {/* Render GitHub button if available */}
-                {project.github_url && (
-                <a
-                  href={project.github_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="h-10 px-4 rounded-md shadow-lg bg-[#1a1a2e] text-gray-100 dark:bg-[#00d4ff] dark:text-gray-800 text-sm text-center flex items-center justify-center"
-                >
-                  GitHub
-                </a>
-                )}
-                {/* Render Deployment button if available */}
-                {project.live_url && (
-                  <a
-                    href={project.live_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="h-10 px-4 rounded-md shadow-lg bg-[#1a1a2e] text-gray-100 dark:bg-[#00d4ff] dark:text-gray-800 text-sm text-center flex items-center justify-center"
-                  >
-                    Live
-                  </a>
-                )}
+    <section aria-label='Project list' className='shell flex items-start gap-[72px] pb-32'>
+      <ul className='min-w-0 flex-1 border-b border-line'>
+        {projects.map((project, i) => (
+          <li key={project.id} className={`border-t border-line ${open === i ? 'on' : ''}`} onMouseEnter={() => pick(i)}>
+            <button type='button' onClick={() => pick(i)} onFocus={() => pick(i)} aria-expanded={open === i} className='display block w-full py-[18px] text-left'>
+              <span className='proj-name block text-[34px] leading-[.95] desk:text-[46px]'>{project.title}</span>
+            </button>
+            <div className='proj-more'>
+              <div>
+                <div className='pb-[22px] pl-3'>
+                  {project.image_url && (
+                    <CmsImage
+                      src={project.image_url}
+                      alt={`${project.title} screenshot`}
+                      width={780}
+                      height={439}
+                      className='mb-4 mt-1 w-full rounded-md desk:hidden'
+                    />
+                  )}
+                  <p className='max-w-[480px] text-pretty text-mut'>{project.description}</p>
+                  <ProjectLinks project={project} className='mt-2 gap-6' />
+                </div>
               </div>
             </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className='sticky top-[108px] hidden aspect-video flex-[0_0_54%] overflow-hidden rounded-lg bg-[#0b0c0e] desk:block'>
+        {projects.map((project, i) => (
+          <div key={project.id} aria-hidden={open !== i} className={`shot bg-[#111215] text-[#f2f3f5] ${open === i ? 'on' : previous === i ? 'prev' : ''}`}>
+            {project.image_url ? (
+              <CmsImage src={project.image_url} alt={`${project.title} screenshot`} width={1120} height={630} sizes='54vw' className='h-full w-full object-cover' />
+            ) : (
+              <div className='display absolute inset-0 flex items-end p-10 text-[96px] !leading-[.84]'>{project.title}</div>
+            )}
           </div>
         ))}
       </div>
-    </div>
+    </section>
   )
 }
 
